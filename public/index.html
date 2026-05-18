@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Интернет-аукцион</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: #f0f4f8;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+
+      /* Страница входа */
+      .auth-page {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #1e5a88, #2c6e9e);
+      }
+      .auth-box {
+        background: white;
+        padding: 40px;
+        border-radius: 20px;
+        width: 400px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        text-align: center;
+      }
+      .logo-img {
+        width: 120px;
+        margin-bottom: 20px;
+      }
+      .auth-box h2 {
+        margin-bottom: 30px;
+        color: #1e5a88;
+      }
+      .auth-box input {
+        width: 100%;
+        padding: 12px;
+        margin: 10px 0;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 14px;
+      }
+      .auth-box button {
+        width: 100%;
+        padding: 12px;
+        background: #1e5a88;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        cursor: pointer;
+        margin-top: 15px;
+      }
+      .auth-box button:hover {
+        background: #2c6e9e;
+      }
+      .auth-box .switch {
+        text-align: center;
+        margin-top: 20px;
+        color: #666;
+      }
+      .auth-box .switch a {
+        color: #1e5a88;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .error {
+        color: red;
+        font-size: 12px;
+        margin-top: 5px;
+      }
+      .success {
+        color: green;
+        font-size: 12px;
+        margin-top: 5px;
+      }
+
+      /* Главная страница */
+      .main-page {
+        display: none;
+      }
+      .header {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+      .header-left img {
+        height: 50px;
+      }
+      .header-left h1 {
+        color: #1e5a88;
+        font-size: 24px;
+      }
+      .user-info {
+        background: #eef3fc;
+        padding: 8px 15px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+      .logout-btn {
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .logout-btn:hover {
+        background: #c82333;
+      }
+
+      /* Красивые кнопки навигации */
+      .nav {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+        margin-bottom: 20px;
+      }
+      .nav button {
+        padding: 12px 24px;
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border: 1px solid #dde7f0;
+        border-radius: 30px;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 500;
+        color: #1e5a88;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .nav button:hover {
+        background: linear-gradient(135deg, #1e5a88 0%, #2c6e9e 100%);
+        color: white;
+        border-color: #1e5a88;
+        box-shadow: 0 5px 15px rgba(30, 90, 136, 0.3);
+        transform: translateY(-2px);
+      }
+      .nav button:active {
+        transform: translateY(0);
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      }
+
+      .lots-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+      }
+      .lot-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s;
+      }
+      .lot-card:hover {
+        transform: translateY(-3px);
+      }
+      .lot-card img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        background: #f8fafc;
+      }
+      .lot-card .info {
+        padding: 15px;
+      }
+      .lot-card h3 {
+        font-size: 16px;
+        margin-bottom: 8px;
+      }
+      .lot-card .price {
+        font-size: 20px;
+        font-weight: bold;
+        color: #1c6b96;
+        margin: 8px 0;
+      }
+      .lot-card .time {
+        font-size: 12px;
+        color: #666;
+      }
+
+      /* Детали лота */
+      .detail-page {
+        display: none;
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+      }
+      .detail-page img {
+        width: 100%;
+        max-height: 400px;
+        object-fit: contain;
+        background: #f8fafc;
+        border-radius: 8px;
+        margin: 15px 0;
+      }
+      .detail-price {
+        font-size: 32px;
+        font-weight: bold;
+        color: #1c6b96;
+        margin: 15px 0;
+      }
+      .bid-section {
+        background: #f8fafc;
+        padding: 20px;
+        border-radius: 12px;
+        margin: 20px 0;
+      }
+      .bid-section input {
+        padding: 10px;
+        margin-right: 10px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        width: 150px;
+      }
+      .bid-section button {
+        padding: 10px 20px;
+        background: #1e5a88;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .comment {
+        border-bottom: 1px solid #eee;
+        padding: 10px 0;
+      }
+      .comment strong {
+        color: #1e5a88;
+      }
+      .comment small {
+        color: #999;
+        font-size: 11px;
+      }
+      .back-btn {
+        background: #eef3fc;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        cursor: pointer;
+      }
+      input,
+      textarea {
+        outline: none;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- СТРАНИЦА ВХОДА / РЕГИСТРАЦИИ -->
+    <div id="authPage" class="auth-page">
+      <div class="auth-box">
+        <img
+          src="https://img.freepik.com/premium-vector/flat-design-auction-illustration-with-gavel-tag_580446-1176.jpg?semt=ais_hybrid&w=740"
+          alt="Логотип аукциона"
+          class="logo-img"
+        />
+        <h2 id="authTitle">Вход в аукцион</h2>
+
+        <div id="loginForm">
+          <input type="email" id="loginEmail" placeholder="Email" />
+          <input type="password" id="loginPassword" placeholder="Пароль" />
+          <div id="loginError" class="error"></div>
+          <button onclick="doLogin()">Войти</button>
+          <div class="switch">
+            Нет аккаунта? <a onclick="showRegisterForm()">Зарегистрироваться</a>
+          </div>
+        </div>
+
+        <div id="registerForm" style="display: none">
+          <input type="text" id="regName" placeholder="Имя" />
+          <input type="text" id="regSurname" placeholder="Фамилия" />
+          <input type="email" id="regEmail" placeholder="Email" />
+          <input type="text" id="regNick" placeholder="Псевдоним" />
+          <input type="password" id="regPassword" placeholder="Пароль" />
+          <div id="regError" class="error"></div>
+          <div id="regSuccess" class="success"></div>
+          <button onclick="doRegister()">Зарегистрироваться</button>
+          <div class="switch">
+            Уже есть аккаунт? <a onclick="showLoginForm()">Войти</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ГЛАВНОЕ ПРИЛОЖЕНИЕ -->
+    <div id="mainApp" class="container" style="display: none">
+      <div class="header">
+        <div class="header-left">
+          <img
+            src="https://img.freepik.com/premium-vector/flat-design-auction-illustration-with-gavel-tag_580446-1176.jpg?semt=ais_hybrid&w=740"
+            alt="Лого"
+          />
+          <h1>Интернет-аукцион</h1>
+        </div>
+        <div class="user-info">
+          <span
+            >👤 <span id="userName"></span> | 💰
+            <span id="userBalance">0</span> ₽</span
+          >
+          <button class="logout-btn" onclick="logout()">Выйти</button>
+        </div>
+      </div>
+
+      <div class="nav">
+        <button onclick="showMainPage()">📋 Все лоты</button>
+        <button onclick="showSubscriptionsPage()">🔔 Подписки</button>
+        <button onclick="showProfilePage()">👤 Профиль</button>
+        <button onclick="showBalancePage()">💰 Баланс</button>
+        <button onclick="showCreateLotPage()">➕ Создать лот</button>
+      </div>
+
+      <!-- Все лоты -->
+      <div id="mainPage">
+        <h2>Активные торги</h2>
+        <div id="lotsGrid" class="lots-grid"></div>
+      </div>
+
+      <!-- Подписки -->
+      <div id="subscriptionsPage" style="display: none">
+        <h2>Мои подписки (<span id="subsCount">0</span>)</h2>
+        <div id="subsGrid" class="lots-grid"></div>
+      </div>
+
+      <!-- Профиль -->
+      <div id="profilePage" style="display: none">
+        <div style="background: white; border-radius: 12px; padding: 30px">
+          <h2>Мой профиль</h2>
+          <p><strong>Имя:</strong> <span id="profileName"></span></p>
+          <p><strong>Фамилия:</strong> <span id="profileSurname"></span></p>
+          <p><strong>Email:</strong> <span id="profileEmail"></span></p>
+          <p><strong>Псевдоним:</strong> <span id="profileNick"></span></p>
+          <p><strong>Баланс:</strong> <span id="profileBalance"></span> ₽</p>
+          <hr style="margin: 20px 0" />
+          <h3>Мои ставки</h3>
+          <div id="userBids"></div>
+        </div>
+      </div>
+
+      <!-- Баланс -->
+      <div id="balancePage" style="display: none">
+        <div
+          style="
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+          "
+        >
+          <h2>Мой баланс</h2>
+          <div
+            style="
+              font-size: 48px;
+              font-weight: bold;
+              color: #1c6b96;
+              margin: 20px 0;
+            "
+            id="balanceAmount"
+          >
+            0 ₽
+          </div>
+          <input
+            type="number"
+            id="topupAmount"
+            placeholder="Сумма пополнения"
+            style="padding: 10px; width: 200px; margin-right: 10px"
+          />
+          <button
+            onclick="topupBalance()"
+            style="
+              padding: 10px 20px;
+              background: #1e5a88;
+              color: white;
+              border: none;
+              border-radius: 8px;
+            "
+          >
+            Пополнить
+          </button>
+        </div>
+      </div>
+
+      <!-- Создать лот -->
+      <div id="createLotPage" style="display: none">
+        <div style="background: white; border-radius: 12px; padding: 30px">
+          <h2>Создать новый лот</h2>
+          <div style="margin: 15px 0">
+            <input
+              type="text"
+              id="lotTitle"
+              placeholder="Название"
+              style="width: 100%; padding: 10px; margin: 5px 0"
+            />
+            <input
+              type="text"
+              id="lotDesc"
+              placeholder="Описание"
+              style="width: 100%; padding: 10px; margin: 5px 0"
+            />
+            <input
+              type="number"
+              id="lotPrice"
+              placeholder="Начальная цена"
+              style="width: 100%; padding: 10px; margin: 5px 0"
+            />
+            <input
+              type="file"
+              id="lotPhotoFile"
+              accept="image/*"
+              style="margin: 5px 0"
+            />
+            <input
+              type="number"
+              id="lotHours"
+              placeholder="Длительность (часов)"
+              value="24"
+              style="width: 100%; padding: 10px; margin: 5px 0"
+            />
+            <button
+              onclick="createLot()"
+              style="
+                padding: 10px 20px;
+                background: #1e5a88;
+                color: white;
+                border: none;
+                border-radius: 8px;
+              "
+            >
+              Опубликовать
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Детали лота -->
+      <div id="lotDetailPage" style="display: none" class="detail-page">
+        <button class="back-btn" onclick="showMainPage()">
+          ← Назад к лотам
+        </button>
+        <h2 id="detailTitle"></h2>
+        <img id="detailPhoto" src="" />
+        <p id="detailDesc"></p>
+        <div class="detail-price" id="detailPrice"></div>
+        <div>⏰ Завершение: <span id="detailEnd"></span></div>
+
+        <div class="bid-section">
+          <h3>Сделать ставку</h3>
+          <input type="number" id="bidAmount" placeholder="Сумма ставки" />
+          <button onclick="placeBid()">Сделать ставку</button>
+          <button onclick="addSubscription()" style="margin-left: 10px">
+            🔔 В подписки
+          </button>
+        </div>
+
+        <h3>История ставок</h3>
+        <div id="bidsList"></div>
+
+        <h3>Комментарии</h3>
+        <div id="commentsList"></div>
+        <div style="margin-top: 15px">
+          <input
+            type="text"
+            id="newComment"
+            placeholder="Написать комментарий..."
+            style="width: 70%; padding: 10px"
+          />
+          <button onclick="addComment()" style="padding: 10px 20px">
+            Отправить
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const API_URL = "http://localhost:3000/api";
+      let currentUser = null;
+      let currentLot = null;
+
+      function showLoginForm() {
+        document.getElementById("loginForm").style.display = "block";
+        document.getElementById("registerForm").style.display = "none";
+        document.getElementById("authTitle").innerText = "Вход в аукцион";
+      }
+
+      function showRegisterForm() {
+        document.getElementById("loginForm").style.display = "none";
+        document.getElementById("registerForm").style.display = "block";
+        document.getElementById("authTitle").innerText = "Регистрация";
+      }
+
+      async function doLogin() {
+        const email = document.getElementById("loginEmail").value;
+        const password = document.getElementById("loginPassword").value;
+
+        try {
+          const res = await fetch(`${API_URL}/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error);
+
+          currentUser = data.user;
+          document.getElementById("authPage").style.display = "none";
+          document.getElementById("mainApp").style.display = "block";
+          updateUserInfo();
+          loadLots();
+        } catch (e) {
+          document.getElementById("loginError").innerText = e.message;
+        }
+      }
+
+      async function doRegister() {
+        const name = document.getElementById("regName").value;
+        const surname = document.getElementById("regSurname").value;
+        const email = document.getElementById("regEmail").value;
+        const nickname = document.getElementById("regNick").value;
+        const password = document.getElementById("regPassword").value;
+
+        if (!name || !surname || !email || !password) {
+          document.getElementById("regError").innerText = "Заполните все поля";
+          return;
+        }
+
+        try {
+          const res = await fetch(`${API_URL}/register`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, surname, email, nickname, password }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error);
+
+          document.getElementById("regSuccess").innerText =
+            "Регистрация успешна! Теперь войдите.";
+          setTimeout(() => showLoginForm(), 1500);
+        } catch (e) {
+          document.getElementById("regError").innerText = e.message;
+        }
+      }
+
+      function logout() {
+        currentUser = null;
+        document.getElementById("authPage").style.display = "flex";
+        document.getElementById("mainApp").style.display = "none";
+        document.getElementById("loginEmail").value = "";
+        document.getElementById("loginPassword").value = "";
+      }
+
+      function updateUserInfo() {
+        document.getElementById("userName").innerText = currentUser.name;
+        document.getElementById("userBalance").innerText = currentUser.balance;
+      }
+
+      async function loadLots() {
+        const res = await fetch(`${API_URL}/lots`);
+        const lots = await res.json();
+        const grid = document.getElementById("lotsGrid");
+        grid.innerHTML = lots
+          .map(
+            (lot) => `
+          <div class="lot-card" onclick="openLot(${lot.id})">
+            <img src="${lot.photo || "https://placehold.co/400x300/DAE9F5/1E4A76?text=Фото"}" onerror="this.src='https://placehold.co/400x300/DAE9F5/1E4A76?text=Фото'">
+            <div class="info">
+              <h3>${lot.title}</h3>
+              <div class="price">${lot.current_price.toLocaleString()} ₽</div>
+              <div class="time">⏰ ${lot.end_time}</div>
+            </div>
+          </div>
+        `,
+          )
+          .join("");
+      }
+
+      async function openLot(id) {
+        const res = await fetch(`${API_URL}/lots/${id}`);
+        currentLot = await res.json();
+
+        hideAllPages();
+        document.getElementById("lotDetailPage").style.display = "block";
+
+        document.getElementById("detailTitle").innerText = currentLot.title;
+        document.getElementById("detailPhoto").src =
+          currentLot.photo ||
+          "https://placehold.co/400x300/DAE9F5/1E4A76?text=Фото";
+        document.getElementById("detailDesc").innerText =
+          currentLot.description || "Нет описания";
+        document.getElementById("detailPrice").innerHTML =
+          `${currentLot.current_price.toLocaleString()} ₽`;
+        document.getElementById("detailEnd").innerText = currentLot.end_time;
+
+        const bidsDiv = document.getElementById("bidsList");
+        if (currentLot.bids && currentLot.bids.length) {
+          bidsDiv.innerHTML = currentLot.bids
+            .map(
+              (b) => `
+            <div class="comment"><strong>${b.nickname}</strong> - ${b.amount.toLocaleString()} ₽ <small>${new Date(b.created_at).toLocaleString()}</small></div>
+          `,
+            )
+            .join("");
+        } else {
+          bidsDiv.innerHTML = '<div class="comment">Пока нет ставок</div>';
+        }
+
+        const commentsDiv = document.getElementById("commentsList");
+        if (currentLot.comments && currentLot.comments.length) {
+          commentsDiv.innerHTML = currentLot.comments
+            .map(
+              (c) => `
+            <div class="comment"><strong>${c.nickname}</strong>: ${c.text} <small>${new Date(c.created_at).toLocaleString()}</small></div>
+          `,
+            )
+            .join("");
+        } else {
+          commentsDiv.innerHTML = '<div class="comment">Нет комментариев</div>';
+        }
+      }
+
+      async function placeBid() {
+        const amount = parseInt(document.getElementById("bidAmount").value);
+        if (!amount) {
+          alert("Введите сумму ставки");
+          return;
+        }
+        try {
+          const res = await fetch(`${API_URL}/bids`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              lot_id: currentLot.id,
+              user_id: currentUser.id,
+              amount,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error);
+          alert("Ставка принята!");
+          openLot(currentLot.id);
+          loadLots();
+        } catch (e) {
+          alert(e.message);
+        }
+      }
+
+      async function addSubscription() {
+        await fetch(`${API_URL}/subscriptions`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            user_id: currentUser.id,
+            lot_id: currentLot.id,
+          }),
+        });
+        alert("Добавлено в подписки");
+      }
+
+      async function loadSubscriptions() {
+        const res = await fetch(`${API_URL}/subscriptions/${currentUser.id}`);
+        const subs = await res.json();
+        document.getElementById("subsCount").innerText = subs.length;
+        const grid = document.getElementById("subsGrid");
+        grid.innerHTML = subs
+          .map(
+            (lot) => `
+          <div class="lot-card" onclick="openLot(${lot.id})">
+            <img src="${lot.photo || "https://placehold.co/400x300/DAE9F5/1E4A76?text=Фото"}">
+            <div class="info">
+              <h3>${lot.title}</h3>
+              <div class="price">${lot.current_price.toLocaleString()} ₽</div>
+              <div class="time">⏰ ${lot.end_time}</div>
+            </div>
+          </div>
+        `,
+          )
+          .join("");
+      }
+
+      async function showProfilePage() {
+        hideAllPages();
+        document.getElementById("profilePage").style.display = "block";
+        document.getElementById("profileName").innerText = currentUser.name;
+        document.getElementById("profileSurname").innerText =
+          currentUser.surname;
+        document.getElementById("profileEmail").innerText = currentUser.email;
+        document.getElementById("profileNick").innerText =
+          currentUser.nickname || currentUser.name;
+        document.getElementById("profileBalance").innerText =
+          currentUser.balance;
+
+        const res = await fetch(`${API_URL}/user/${currentUser.id}/bids`);
+        const bids = await res.json();
+        const bidsDiv = document.getElementById("userBids");
+        if (bids.length) {
+          bidsDiv.innerHTML = bids
+            .map(
+              (b) =>
+                `<div class="comment">${b.title} - ${b.amount.toLocaleString()} ₽</div>`,
+            )
+            .join("");
+        } else {
+          bidsDiv.innerHTML = '<div class="comment">Нет активных ставок</div>';
+        }
+      }
+
+      async function showBalancePage() {
+        hideAllPages();
+        document.getElementById("balancePage").style.display = "block";
+        document.getElementById("balanceAmount").innerHTML =
+          `${currentUser.balance.toLocaleString()} ₽`;
+      }
+
+      async function topupBalance() {
+        const amount = parseInt(document.getElementById("topupAmount").value);
+        if (!amount || amount <= 0) {
+          alert("Введите сумму");
+          return;
+        }
+        const res = await fetch(`${API_URL}/user/${currentUser.id}/balance`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ amount }),
+        });
+        const data = await res.json();
+        currentUser.balance = data.balance;
+        updateUserInfo();
+        document.getElementById("balanceAmount").innerHTML =
+          `${currentUser.balance.toLocaleString()} ₽`;
+        alert(`Баланс пополнен на ${amount} ₽`);
+      }
+
+      function showCreateLotPage() {
+        hideAllPages();
+        document.getElementById("createLotPage").style.display = "block";
+      }
+
+      function getBase64(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.readAsDataURL(file);
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = (error) => reject(error);
+        });
+      }
+
+      async function createLot() {
+        const title = document.getElementById("lotTitle").value;
+        const description = document.getElementById("lotDesc").value;
+        const price = parseInt(document.getElementById("lotPrice").value);
+        const hours = parseInt(document.getElementById("lotHours").value) || 24;
+        const photoFile = document.getElementById("lotPhotoFile").files[0];
+
+        if (!title || !price) {
+          alert("Заполните название и цену");
+          return;
+        }
+
+        let photoUrl = "";
+        if (photoFile) {
+          photoUrl = await getBase64(photoFile);
+        }
+
+        const res = await fetch(`${API_URL}/lots`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title,
+            description,
+            price,
+            photo: photoUrl,
+            end_hours: hours,
+            seller_id: currentUser.id,
+          }),
+        });
+
+        if (res.ok) {
+          alert("Лот создан!");
+          showMainPage();
+          loadLots();
+        }
+      }
+
+      async function addComment() {
+        const text = document.getElementById("newComment").value;
+        if (!text) return;
+        await fetch(`${API_URL}/comments`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            lot_id: currentLot.id,
+            user_id: currentUser.id,
+            text,
+          }),
+        });
+        document.getElementById("newComment").value = "";
+        openLot(currentLot.id);
+      }
+
+      function showMainPage() {
+        hideAllPages();
+        document.getElementById("mainPage").style.display = "block";
+        loadLots();
+      }
+
+      function showSubscriptionsPage() {
+        hideAllPages();
+        document.getElementById("subscriptionsPage").style.display = "block";
+        loadSubscriptions();
+      }
+
+      function hideAllPages() {
+        document.getElementById("mainPage").style.display = "none";
+        document.getElementById("subscriptionsPage").style.display = "none";
+        document.getElementById("profilePage").style.display = "none";
+        document.getElementById("balancePage").style.display = "none";
+        document.getElementById("createLotPage").style.display = "none";
+        document.getElementById("lotDetailPage").style.display = "none";
+      }
+
+      showLoginForm();
+    </script>
+  </body>
+</html>
